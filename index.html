@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F6E56">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shiv Loksewa">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Shiv — Loksewa AI Search</title>
+<style>
+:root {
+  --green: #0F6E56;
+  --green-light: #E1F5EE;
+  --green-mid: #1D9E75;
+  --blue: #185FA5;
+  --blue-light: #E6F1FB;
+  --amber: #BA7517;
+  --amber-light: #FAEEDA;
+  --red: #A32D2D;
+  --red-light: #FDEAEA;
+  --text: #1a1a1a;
+  --text2: #555;
+  --text3: #999;
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --border: rgba(0,0,0,0.08);
+  --r: 14px;
+  --r-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: 80px;
+}
+
+/* Header */
+.header {
+  background: var(--green);
+  padding: 48px 20px 18px;
+}
+.header-row { display: flex; align-items: center; gap: 12px; }
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+}
+.header-name { font-size: 17px; font-weight: 600; color: #fff; }
+.header-sub { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 1px; }
+.live-badge {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(255,255,255,0.15);
+  padding: 4px 10px; border-radius: 20px;
+  font-size: 11px; color: rgba(255,255,255,0.9);
+}
+.dot-live {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #6EE7B7;
+  animation: blink 1.5s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* Tab bar */
+.tabs {
+  display: flex; background: var(--card);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 10;
+}
+.tab {
+  flex: 1; padding: 12px 6px; text-align: center;
+  font-size: 12px; font-weight: 500; color: var(--text3);
+  cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all .15s;
+}
+.tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+/* Pages */
+.page { display: none; padding: 16px; }
+.page.active { display: block; }
+
+/* Section label */
+.sec { font-size: 11px; font-weight: 600; color: var(--text3); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 10px; margin-top: 18px; }
+.sec:first-child { margin-top: 0; }
+
+/* Card */
+.card {
+  background: var(--card);
+  border-radius: var(--r);
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.card-head {
+  padding: 13px 16px 10px;
+  font-size: 11px; font-weight: 600; color: var(--text3);
+  letter-spacing: .06em; text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+.card-body { padding: 14px 16px; }
+
+/* Search area */
+.search-bar {
+  display: flex; gap: 8px; margin-bottom: 14px;
+}
+.search-input {
+  flex: 1; padding: 12px 14px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-sm); font-size: 14px; color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  outline: none;
+}
+.search-input:focus { border-color: var(--green-mid); }
+.search-btn {
+  padding: 12px 16px;
+  background: var(--green); color: #fff;
+  border: none; border-radius: var(--r-sm);
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: opacity .15s;
+}
+.search-btn:active { opacity: .8; }
+.search-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Quick buttons */
+.quick-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px; margin-bottom: 14px;
+}
+.quick-btn {
+  padding: 11px 10px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: 12px; font-weight: 500; color: var(--text);
+  cursor: pointer; text-align: center; line-height: 1.4;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: all .15s;
+}
+.quick-btn:active { background: var(--green-light); border-color: var(--green-mid); color: var(--green); transform: scale(.97); }
+.quick-btn .qi { font-size: 18px; display: block; margin-bottom: 4px; }
+
+/* Result box */
+.result-box {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 14px 16px;
+  min-height: 80px; margin-bottom: 12px;
+}
+.result-label {
+  font-size: 11px; color: var(--text3); font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase;
+  margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+.result-text {
+  font-size: 14px; color: var(--text); line-height: 1.75;
+  font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+  white-space: pre-wrap;
+}
+.result-text.placeholder { color: var(--text3); font-family: 'Plus Jakarta Sans', sans-serif; }
+
+/* Vacancy cards */
+.vac-item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.vac-item:last-child { border-bottom: none; padding-bottom: 0; }
+.vac-item:first-child { padding-top: 0; }
+.vac-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.vac-title { font-size: 14px; font-weight: 500; color: var(--text); }
+.vbadge {
+  font-size: 11px; padding: 2px 9px; border-radius: 20px;
+  white-space: nowrap; flex-shrink: 0;
+}
+.vb-open { background: var(--green-light); color: var(--green); }
+.vb-soon { background: var(--blue-light); color: var(--blue); }
+.vb-closed { background: #f1f1f1; color: #888; }
+.vac-meta { font-size: 12px; color: var(--text3); margin-top: 5px; line-height: 1.5; }
+.vac-link {
+  display: inline-block; margin-top: 6px;
+  font-size: 12px; color: var(--blue); font-weight: 500;
+  text-decoration: none;
+}
+
+/* Mock test cards */
+.mock-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+  text-decoration: none; color: inherit;
+}
+.mock-item:last-child { border-bottom: none; }
+.mock-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.mock-info { flex: 1; }
+.mock-name { font-size: 14px; font-weight: 500; color: var(--text); }
+.mock-desc { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.mock-arrow { font-size: 16px; color: var(--text3); }
+
+/* Spinner */
+.spinner {
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  display: inline-block; vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Status */
+.status-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; background: var(--green-light);
+  border-radius: var(--r-sm); margin-bottom: 12px;
+  font-size: 13px; color: var(--green);
+}
+
+/* Bottom nav */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px;
+  background: var(--card); border-top: 1px solid var(--border);
+  display: flex; z-index: 20;
+}
+.nav-btn {
+  flex: 1; padding: 10px 6px 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 10px; color: var(--text3); cursor: pointer;
+  background: none; border: none; font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: color .15s;
+}
+.nav-btn.active { color: var(--green); }
+.nav-icon { font-size: 20px; }
+
+/* Loading shimmer */
+.shimmer {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 6px; height: 14px; margin-bottom: 8px;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-row">
+    <div class="avatar">S</div>
+    <div>
+      <div class="header-name">Shiv ko Loksewa App</div>
+      <div class="header-sub">Health Assistant (HA) — 5th Level</div>
+    </div>
+    <div class="live-badge">
+      <div class="dot-live"></div> AI Live
+    </div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" onclick="showTab('search')">🔍 Search</div>
+  <div class="tab" onclick="showTab('vacancy')">📋 Vacancy</div>
+  <div class="tab" onclick="showTab('mock')">📝 Mock Test</div>
+  <div class="tab" onclick="showTab('tracker')">📊 Tracker</div>
+</div>
+
+<!-- ===== SEARCH PAGE ===== -->
+<div class="page active" id="page-search">
+
+  <div class="sec">AI Search — Kura Sodhna</div>
+  <div class="search-bar">
+    <input class="search-input" id="search-input" type="text" placeholder="HA exam ko barema sodhna..." onkeydown="if(event.key==='Enter') doSearch()">
+    <button class="search-btn" id="search-btn" onclick="doSearch()">Khoj</button>
+  </div>
+
+  <div class="sec">Quick Questions</div>
+  <div class="quick-grid">
+    <button class="quick-btn" onclick="quickSearch('Loksewa HA 5th level vacancy 2082/83 ma kati post xa ra kab form khulinxa?')">
+      <span class="qi">🏥</span>HA Vacancy<br>Status
+    </button>
+    <button class="quick-btn" onclick="quickSearch('Lok Sewa Aayog HA form ko deadline ra application process 2082/83 bata')">
+      <span class="qi">📅</span>Form<br>Deadline
+    </button>
+    <button class="quick-btn" onclick="quickSearch('Loksewa Health Assistant exam syllabus ra important topics 2082/83')">
+      <span class="qi">📚</span>HA Exam<br>Syllabus
+    </button>
+    <button class="quick-btn" onclick="quickSearch('Loksewa HA exam ma Anatomy, Physiology, Community Health ra GK ko weightage kati xa?')">
+      <span class="qi">⚖️</span>Marks<br>Weightage
+    </button>
+    <button class="quick-btn" onclick="quickSearch('Health Assistant exam ko lagi best preparation tips ra study strategy Nepal ma')">
+      <span class="qi">💡</span>Study<br>Tips
+    </button>
+    <button class="quick-btn" onclick="quickSearch('Nepal Loksewa Aayog HA exam ma frequently asked questions ra important topics')">
+      <span class="qi">❓</span>Important<br>Questions
+    </button>
+  </div>
+
+  <div class="result-box">
+    <div class="result-label">🤖 AI Answer</div>
+    <div class="result-text placeholder" id="search-result">Maathi quick buttons tap gara ya आफ्नै question type gara...</div>
+  </div>
+
+</div>
+
+<!-- ===== VACANCY PAGE ===== -->
+<div class="page" id="page-vacancy">
+
+  <div class="sec">AI le Live Check Garcha</div>
+  <button class="search-btn" style="width:100%;border-radius:var(--r-sm);padding:13px;margin-bottom:14px;font-size:14px;" id="vac-btn" onclick="checkAllVacancy()">
+    🔄 Sabai Vacancy Check Gara (AI)
+  </button>
+
+  <div class="result-box" id="vac-ai-box">
+    <div class="result-label">📋 All Levels — Vacancy Report</div>
+    <div class="result-text placeholder" id="vac-ai-result">Button click garera AI le sabai level ko current vacancy, form deadline, ra applying website check garchha...</div>
+  </div>
+
+  <div class="sec">Known Vacancies — 2082/83</div>
+  <div class="card">
+    <div class="card-body" id="vac-list">
+
+      <div class="vac-item">
+        <div class="vac-top">
+          <div class="vac-title">Health Assistant (HA) — 5th Level</div>
+          <div class="vbadge vb-soon">Aune Chha</div>
+        </div>
+        <div class="vac-meta">
+          📅 Falgun–Chaitra 2082 (tentative)<br>
+          🏛️ Lok Sewa Aayog (PSC Nepal)<br>
+          💰 Application fee: Rs. 500
+        </div>
+        <a class="vac-link" href="https://psc.gov.np" target="_blank">🌐 psc.gov.np →</a>
+      </div>
+
+      <div class="vac-item">
+        <div class="vac-top">
+          <div class="vac-title">Nayab Subba (NaSu) — 4th Level</div>
+          <div class="vbadge vb-soon">Schedule Ma</div>
+        </div>
+        <div class="vac-meta">
+          📅 2082/83 karyatalika anusar<br>
+          🏛️ PSC Nepal — Federal Service<br>
+          💰 Rs. 500
+        </div>
+        <a class="vac-link" href="https://psconline1.psc.gov.np" target="_blank">🌐 Apply: psconline1.psc.gov.np →</a>
+      </div>
+
+      <div class="vac-item">
+        <div class="vac-top">
+          <div class="vac-title">Bagmati Pradesh — HA Vacancy</div>
+          <div class="vbadge vb-soon">Pradesh Level</div>
+        </div>
+        <div class="vac-meta">
+          📅 Jestha–Ashad 2083 (tentative)<br>
+          🏛️ Bagmati Pradesh Lok Sewa Aayog<br>
+          🌐 bplsc.bagamati.gov.np
+        </div>
+        <a class="vac-link" href="https://bplsc.bagamati.gov.np" target="_blank">🌐 Pradesh PSC →</a>
+      </div>
+
+      <div class="vac-item">
+        <div class="vac-top">
+          <div class="vac-title">Gazetted 2nd Class — Health Officer</div>
+          <div class="vbadge vb-soon">Higher Level</div>
+        </div>
+        <div class="vac-meta">
+          📅 Poush–Magh 2082 (tentative)<br>
+          🏛️ PSC Nepal
+        </div>
+        <a class="vac-link" href="https://psc.gov.np" target="_blank">🌐 psc.gov.np →</a>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="sec">Official Applying Websites</div>
+  <div class="card">
+    <div class="card-body">
+      <div class="vac-item">
+        <div class="vac-title">PSC Online — Federal</div>
+        <div class="vac-meta">Federal level sabai vacancy apply</div>
+        <a class="vac-link" href="https://psconline1.psc.gov.np" target="_blank">🌐 psconline1.psc.gov.np →</a>
+      </div>
+      <div class="vac-item">
+        <div class="vac-title">PSC Official Website</div>
+        <div class="vac-meta">Notice, syllabus, result, schedule</div>
+        <a class="vac-link" href="https://psc.gov.np" target="_blank">🌐 psc.gov.np →</a>
+      </div>
+      <div class="vac-item">
+        <div class="vac-title">Bagmati Pradesh PSC</div>
+        <div class="vac-meta">Bagmati Pradesh level vacancy</div>
+        <a class="vac-link" href="https://bplsc.bagamati.gov.np" target="_blank">🌐 bplsc.bagamati.gov.np →</a>
+      </div>
+      <div class="vac-item" style="border:none;padding-bottom:0">
+        <div class="vac-title">Educate Nepal</div>
+        <div class="vac-meta">Syllabus, study materials, old questions</div>
+        <a class="vac-link" href="https://www.educatenepal.com" target="_blank">🌐 educatenepal.com →</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== MOCK TEST PAGE ===== -->
+<div class="page" id="page-mock">
+
+  <div class="sec">AI le Mock Test Banaucha</div>
+  <div class="quick-grid" style="margin-bottom:14px">
+    <button class="quick-btn" onclick="generateMock('Health Assistant exam ko lagi Anatomy ra Physiology bata 10 MCQ questions ra answers banau Nepali/English ma')">
+      <span class="qi">🫀</span>Anatomy &<br>Physiology
+    </button>
+    <button class="quick-btn" onclick="generateMock('Community Health ra Public Health bata 10 MCQ questions ra answers banau Nepal HA exam ko lagi')">
+      <span class="qi">🌍</span>Community<br>Health
+    </button>
+    <button class="quick-btn" onclick="generateMock('Nepal Health Service ra Health Policy bata 10 MCQ questions ra answers banau Loksewa HA exam ko lagi')">
+      <span class="qi">🏛️</span>Health<br>Policy
+    </button>
+    <button class="quick-btn" onclick="generateMock('General Knowledge Nepal bata 10 MCQ questions ra answers banau Loksewa exam ko lagi — geography, history, current affairs')">
+      <span class="qi">🇳🇵</span>GK<br>Nepal
+    </button>
+    <button class="quick-btn" onclick="generateMock('Pharmacology ra Basic Medicine bata 10 MCQ questions ra answers banau Health Assistant exam ko lagi')">
+      <span class="qi">💊</span>Pharma &<br>Medicine
+    </button>
+    <button class="quick-btn" onclick="generateMock('Nepali language grammar ra comprehension bata 10 practice questions ra answers banau Loksewa exam ko lagi')">
+      <span class="qi">📖</span>Nepali<br>Grammar
+    </button>
+  </div>
+
+  <div class="result-box" id="mock-result-box">
+    <div class="result-label">📝 AI Generated Mock Test</div>
+    <div class="result-text placeholder" id="mock-result">Maathi subject select gara — AI le turai 10 MCQ questions banaucha practice ko lagi...</div>
+  </div>
+
+  <div class="sec">Online Mock Test Websites</div>
+  <div class="card">
+    <div class="card-body">
+
+      <a class="mock-item" href="https://www.educatenepal.com/mock-test" target="_blank">
+        <div class="mock-icon" style="background:#E1F5EE">📚</div>
+        <div class="mock-info">
+          <div class="mock-name">Educate Nepal</div>
+          <div class="mock-desc">HA ra Loksewa mock tests free</div>
+        </div>
+        <div class="mock-arrow">›</div>
+      </a>
+
+      <a class="mock-item" href="https://www.loksewa.org.np" target="_blank">
+        <div class="mock-icon" style="background:#E6F1FB">🏛️</div>
+        <div class="mock-info">
+          <div class="mock-name">Loksewa.org.np</div>
+          <div class="mock-desc">PSC practice questions ra sets</div>
+        </div>
+        <div class="mock-arrow">›</div>
+      </a>
+
+      <a class="mock-item" href="https://hamroapps.com" target="_blank">
+        <div class="mock-icon" style="background:#FAEEDA">📱</div>
+        <div class="mock-info">
+          <div class="mock-name">HamroApps</div>
+          <div class="mock-desc">Loksewa mobile app — offline</div>
+        </div>
+        <div class="mock-arrow">›</div>
+      </a>
+
+      <a class="mock-item" href="https://www.sajiloapps.com" target="_blank" style="border:none">
+        <div class="mock-icon" style="background:#F1EFE8">✏️</div>
+        <div class="mock-info">
+          <div class="mock-name">Sajilo Apps</div>
+          <div class="mock-desc">Health service old questions</div>
+        </div>
+        <div class="mock-arrow">›</div>
+      </a>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TRACKER PAGE ===== -->
+<div class="page" id="page-tracker">
+
+  <div class="sec">Timilro Progress</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px">
+      <div style="font-size:20px;margin-bottom:6px">🔥</div>
+      <div style="font-size:26px;font-weight:600" id="t-streak">0</div>
+      <div style="font-size:12px;color:var(--text2)">Study Streak</div>
+      <div style="font-size:11px;color:var(--text3)">din lagatar</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px">
+      <div style="font-size:20px;margin-bottom:6px">✅</div>
+      <div style="font-size:26px;font-weight:600" id="t-done">0/5</div>
+      <div style="font-size:12px;color:var(--text2)">Tasks Done</div>
+      <div style="font-size:11px;color:var(--text3)">aajako</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px">
+      <div style="font-size:20px;margin-bottom:6px">⏳</div>
+      <div style="font-size:26px;font-weight:600" id="t-days">—</div>
+      <div style="font-size:12px;color:var(--text2)">Days Left</div>
+      <div style="font-size:11px;color:var(--text3)">Falgun 1, 2082</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px">
+      <div style="font-size:20px;margin-bottom:6px">📅</div>
+      <div style="font-size:18px;font-weight:600">Falgun</div>
+      <div style="font-size:12px;color:var(--text2)">Exam Target</div>
+      <div style="font-size:11px;color:var(--text3)">2082 BS</div>
+    </div>
+  </div>
+
+  <div class="sec">Yo Hapta ko Study Pattern</div>
+  <div class="card">
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px">
+        <div style="text-align:center;font-size:10px;color:var(--text3)">Aa</div>
+        <div style="text-align:center;font-size:10px;color:var(--text3)">So</div>
+        <div style="text-align:center;font-size:10px;color:var(--text3)">Ma</div>
+        <div style="text-align:center;font-size:10px;color:var(--text3)">Bu</div>
+        <div style="text-align:center;font-size:10px;color:var(--text3)">Bi</div>
+        <div style="text-align:center;font-size:10px;color:var(--text3)">Gu</div>
+        <div style="text-align:center;font-size:10px;color:var(--text3)">Sa</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px" id="week-grid"></div>
+    </div>
+  </div>
+
+  <div class="sec">Aajako Tasks</div>
+  <div class="card">
+    <div class="card-body" id="task-list"></div>
+  </div>
+
+</div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-search" onclick="showTab('search')">
+    <span class="nav-icon">🔍</span>Search
+  </button>
+  <button class="nav-btn" id="nav-vacancy" onclick="showTab('vacancy')">
+    <span class="nav-icon">📋</span>Vacancy
+  </button>
+  <button class="nav-btn" id="nav-mock" onclick="showTab('mock')">
+    <span class="nav-icon">📝</span>Mock Test
+  </button>
+  <button class="nav-btn" id="nav-tracker" onclick="showTab('tracker')">
+    <span class="nav-icon">📊</span>Tracker
+  </button>
+</div>
+
+<script>
+// ── Tab switching ──────────────────────────────────────────
+function showTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  document.querySelector(`.tab[onclick="showTab('${tab}')"]`).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+}
+
+// ── Claude API call ────────────────────────────────────────
+async function callClaude(prompt, useWebSearch = true) {
+  const body = {
+    model: "claude-sonnet-4-20250514",
+    max_tokens: 1000,
+    messages: [{ role: "user", content: prompt }]
+  };
+  if (useWebSearch) {
+    body.tools = [{ type: "web_search_20250305", name: "web_search" }];
+  }
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  return data.content.map(i => i.text || "").filter(Boolean).join("\n").trim();
+}
+
+// ── Search ─────────────────────────────────────────────────
+async function doSearch() {
+  const q = document.getElementById('search-input').value.trim();
+  if (!q) return;
+  const btn = document.getElementById('search-btn');
+  const out = document.getElementById('search-result');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+  out.className = 'result-text';
+  out.textContent = 'AI le search gardai chha...';
+
+  try {
+    const prompt = `You are a helpful Loksewa exam assistant for Nepal. The user is Shiv, preparing for Health Assistant (HA) 5th Level exam.
+
+User question: ${q}
+
+Please answer in Nepali mixed with simple English. Be specific, accurate, and practical. Include:
+- Direct answer to the question
+- Relevant dates/deadlines if applicable  
+- Official website links if relevant (psc.gov.np, psconline1.psc.gov.np)
+- Practical tips for Shiv
+
+Keep it clear and concise (4-6 sentences max).`;
+
+    const answer = await callClaude(prompt, true);
+    out.textContent = answer;
+  } catch (e) {
+    out.textContent = 'Error bhayo — internet check gara ra pheri try gara!';
+  }
+  btn.disabled = false;
+  btn.textContent = 'Khoj';
+}
+
+async function quickSearch(prompt) {
+  document.getElementById('search-input').value = '';
+  const btn = document.getElementById('search-btn');
+  const out = document.getElementById('search-result');
+  btn.disabled = true;
+  out.className = 'result-text';
+  out.textContent = 'AI le search gardai chha...';
+
+  try {
+    const fullPrompt = `You are a helpful Loksewa assistant for Nepal. Shiv is preparing for Health Assistant (HA) 5th Level exam 2082/83 BS.
+
+Question: ${prompt}
+
+Answer in Nepali mixed with simple English. Be specific and practical. If vacancy info, include form deadline, applying website, and fee. Keep it 4-6 sentences.`;
+    const answer = await callClaude(fullPrompt, true);
+    out.textContent = answer;
+  } catch (e) {
+    out.textContent = 'Error bhayo — pheri try gara!';
+  }
+  btn.disabled = false;
+  btn.textContent = 'Khoj';
+  showTab('search');
+}
+
+// ── Vacancy check ──────────────────────────────────────────
+async function checkAllVacancy() {
+  const btn = document.getElementById('vac-btn');
+  const out = document.getElementById('vac-ai-result');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Check gardai chha...';
+  out.className = 'result-text';
+  out.textContent = 'AI le PSC Nepal ko sabai level vacancy check gardai chha...';
+
+  try {
+    const prompt = `You are a Loksewa vacancy expert for Nepal. Today's date is ${new Date().toLocaleDateString('en-NP')}.
+
+Search and provide the LATEST vacancy information from Lok Sewa Aayog (PSC Nepal) for 2082/83 BS. Cover:
+
+1. Health Assistant (HA) 5th Level — current status, form deadline, fee, applying website
+2. Other Health Service vacancies (4th level, 6th level if any)
+3. Bagmati Pradesh or other Pradesh level HA vacancies
+4. Any currently OPEN vacancies with deadlines
+
+Format clearly with:
+- Post name
+- Status (Open/Upcoming/Closed)
+- Form deadline
+- Fee
+- Applying website (psconline1.psc.gov.np for federal)
+
+Answer in Nepali mixed English. Be accurate and specific.`;
+
+    const answer = await callClaude(prompt, true);
+    out.textContent = answer;
+  } catch (e) {
+    out.textContent = 'Internet error — pheri try gara!';
+  }
+  btn.disabled = false;
+  btn.innerHTML = '🔄 Sabai Vacancy Check Gara (AI)';
+}
+
+// ── Mock test ──────────────────────────────────────────────
+async function generateMock(prompt) {
+  const out = document.getElementById('mock-result');
+  out.className = 'result-text';
+  out.textContent = 'AI le questions banaudai chha...';
+  showTab('mock');
+
+  try {
+    const fullPrompt = `${prompt}
+
+Format the questions clearly:
+Q1. [Question]
+A) option  B) option  C) option  D) option
+✅ Answer: [correct option] — [brief explanation]
+
+Make questions relevant to Nepal Health Service and Loksewa exam standard. Mix difficulty levels.`;
+
+    const answer = await callClaude(fullPrompt, false);
+    out.textContent = answer;
+  } catch (e) {
+    out.textContent = 'Error bhayo — pheri try gara!';
+  }
+}
+
+// ── Tracker ────────────────────────────────────────────────
+const TASKS = [
+  { text: "Anatomy & Physiology — Chapter padhne", tag: "Subject" },
+  { text: "GK — Nepal Health Policy notes", tag: "GK" },
+  { text: "Old question practice (20 MCQ)", tag: "Practice" },
+  { text: "Nepali grammar revision", tag: "Bhasha" },
+  { text: "Current affairs — aajako news", tag: "GK" },
+];
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem("shiv_state") || "{}"); } catch { return {}; }
+}
+function saveState(s) {
+  try { localStorage.setItem("shiv_state", JSON.stringify(s)); } catch {}
+}
+let S = loadState();
+if (!S.done) S.done = {};
+if (!S.weekDone) S.weekDone = {};
+if (!S.streak) S.streak = 0;
+
+function calcDays() {
+  const t = new Date(2026, 1, 13);
+  return Math.max(0, Math.ceil((t - new Date()) / 86400000));
+}
+
+function renderWeek() {
+  const g = document.getElementById('week-grid');
+  const today = (new Date().getDay() + 6) % 7;
+  g.innerHTML = Array.from({length:7},(_,i) => {
+    const d = S.weekDone[i], isT = i===today;
+    return `<div onclick="toggleW(${i})" style="aspect-ratio:1;border-radius:6px;background:${d?'#E1F5EE':'#f1f1f1'};border:${isT?'1.5px solid #1D9E75':'1.5px solid transparent'};display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;transition:all .15s" title="Din ${i+1}">${d?'✓':isT?'●':''}</div>`;
+  }).join('');
+}
+function toggleW(i) {
+  S.weekDone[i] = !S.weekDone[i];
+  S.streak = Object.values(S.weekDone).filter(Boolean).length;
+  document.getElementById('t-streak').textContent = S.streak;
+  saveState(S); renderWeek();
+}
+
+function renderTasks() {
+  const l = document.getElementById('task-list');
+  l.innerHTML = TASKS.map((t,i) => {
+    const d = S.done[i];
+    return `<div onclick="toggleT(${i})" style="display:flex;align-items:flex-start;gap:12px;padding:${i===0?'0':' 11px'} 0 11px;border-bottom:${i===TASKS.length-1?'none':'1px solid var(--border)'};cursor:pointer">
+      <div style="width:20px;height:20px;border-radius:6px;background:${d?'var(--green)':'#f1f1f1'};border:1.5px solid ${d?'var(--green)':'var(--border)'};display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;font-size:12px;color:#fff;font-weight:700">${d?'✓':''}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;color:${d?'var(--text3)':'var(--text)'};text-decoration:${d?'line-through':'none'}">${t.text}</div>
+        <span style="font-size:11px;padding:2px 8px;border-radius:20px;background:var(--blue-light);color:var(--blue);display:inline-block;margin-top:4px">${t.tag}</span>
+      </div>
+    </div>`;
+  }).join('');
+  const c = Object.values(S.done).filter(Boolean).length;
+  document.getElementById('t-done').textContent = `${c}/${TASKS.length}`;
+}
+function toggleT(i) {
+  S.done[i] = !S.done[i];
+  saveState(S); renderTasks();
+}
+
+// Init
+document.getElementById('t-streak').textContent = S.streak;
+document.getElementById('t-days').textContent = calcDays();
+renderWeek();
+renderTasks();
+
+// Service worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
